@@ -3,7 +3,7 @@
 # Fast job: committed generated tests (smoke or healthcheck) on every change.
 # Scheduled job (0 3 * * *): `qlt run tests`, fails past `high`.
 # Set these as CI secrets: QLT_GITHUB_TOKEN, QLT_PASSWORD, QLT_USERNAME, SLACK_BOT_TOKEN.
-# QLT_GITHUB_TOKEN: a token that can read RomanDiachenko/qualinaut releases (Contents: read); qlt-install.py installs Qualinaut 0.5.9.38 with it.
+# QLT_GITHUB_TOKEN: a token that can read RomanDiachenko/qualinaut releases (Contents: read); qlt-install.py installs Qualinaut 0.5.9.39 with it.
 # No generated web tests yet: run `qlt run tests` and commit them.
 # Build of app read from the project: `npm ci`; set `build:` in project.yaml to change it.
 # Round summary: a last job (`round`) sums up every scheduled job from their artifacts (`qlt round`), in its job summary and the artifact `qa-round`,
@@ -54,6 +54,7 @@ jobs:
       QLT_PASSWORD: ${{ secrets.QLT_PASSWORD }}
       QLT_USERNAME: ${{ secrets.QLT_USERNAME }}
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # Claude repairs generated tests; empty: skipped
       QLT_CHAIN: ${{ inputs.chain || '0' }}
       QLT_CONTINUE: ${{ (inputs.chain || '0') != '0' && '--set ui-explorer.continue_unfinished=true --skip-review' || '' }}
     steps:
@@ -61,7 +62,7 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
-    - run: python qlt-install.py
+    - run: python qlt-install.py llm
     - run: playwright install --with-deps chromium
     - uses: actions/setup-node@v4
       with:
