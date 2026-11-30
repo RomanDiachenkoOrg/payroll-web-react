@@ -11,6 +11,9 @@ targets:
     sandbox:  # start the app for each run, stop it afterwards
       provider: process
       command: "npm run dev"
+      # The mock server keeps its data here (JSON files, read once at start): saved before
+      # a run and put back between test runs with a restart of the app
+      data: ["mock-server/data"]
       # Optional data reset between actions and test runs, e.g. pg_dump/psql:
       # snapshot: ["<save test data to {dir}/{name}>"]
       # restore: ["<load test data from {dir}/{name}>"]
