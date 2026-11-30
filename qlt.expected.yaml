@@ -1,0 +1,17 @@
+# Defects this testbed is known to have: every Qualinaut report says which it found
+# ("Expected defects"), so a release of Qualinaut can be measured, not guessed about.
+expected:
+  - name: Pay sorts as text
+    # src/lib/employeeQuery.ts: the Pay column is sorted by its label ("104500/yr"),
+    # not by the amount
+    kind: sort
+    category: consistency
+    screen: /employees
+    title: Pay
+  - name: A search ignores the Status filter
+    # src/lib/employeeQuery.ts: with a search term, filterEmployees returns before the
+    # status check, so "Active" shows inactive employees
+    kind: filter
+    category: consistency
+    screen: /employees
+    title: Status
