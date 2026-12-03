@@ -1,5 +1,5 @@
 # Qualinaut pipeline (GitHub Actions), written by `qlt ci`. Edit freely.
-# Made from project.yaml e6959e282b50: `qlt doctor` says when it has changed.
+# Made from project.yaml 2f33d0d42e35: `qlt doctor` says when it has changed.
 # Fast job: committed generated tests (smoke or healthcheck) on every change.
 # Scheduled job (0 3 * * *): `qlt run tests`, fails past `high`.
 # Set these as CI secrets: QLT_GITHUB_TOKEN, QLT_PASSWORD, QLT_USERNAME, SLACK_BOT_TOKEN.
@@ -38,6 +38,11 @@ name: qa
         required: false
         default: '0'
         type: string
+      qualinaut:
+        description: 'Install this Qualinaut release instead of the one qlt-install.py pins (a tag, e.g. v0.5.9.42): a release checked before the project moves to it'
+        required: false
+        default: ''
+        type: string
 jobs:
   explore:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.target == '' || inputs.target == 'app'))
@@ -54,15 +59,15 @@ jobs:
       QLT_PASSWORD: ${{ secrets.QLT_PASSWORD }}
       QLT_USERNAME: ${{ secrets.QLT_USERNAME }}
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # Claude repairs generated tests; empty: skipped
       QLT_CHAIN: ${{ inputs.chain || '0' }}
+      QLT_VERSION: ${{ inputs.qualinaut || '' }}
       QLT_CONTINUE: ${{ (inputs.chain || '0') != '0' && '--set ui-explorer.continue_unfinished=true --skip-review' || '' }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
-    - run: python qlt-install.py llm
+    - run: python qlt-install.py
     - run: playwright install --with-deps chromium
     - uses: actions/setup-node@v4
       with:
@@ -109,7 +114,7 @@ jobs:
       if: '!cancelled() && github.event_name != ''pull_request'' && (inputs.profile || ''deep'') == ''deep'''
       env:
         GH_TOKEN: ${{ github.token }}
-      run: "[ -f \"$RUNNER_TEMP/qlt-chain-next\" ] || exit 0\nchain=\"${QLT_CHAIN:-0}\"\nworkflow=\"${GITHUB_WORKFLOW_REF%@*}\"\nworkflow=\"${workflow##*/}\"\nwhile IFS= read -r target; do\n  gh workflow run \"$workflow\" -R \"$GITHUB_REPOSITORY\" --ref \"$GITHUB_REF_NAME\" -f target=\"$target\" -f profile=deep -f chain=$((chain + 1))\ndone < \"$RUNNER_TEMP/qlt-chain-next\"\n"
+      run: "[ -f \"$RUNNER_TEMP/qlt-chain-next\" ] || exit 0\nchain=\"${QLT_CHAIN:-0}\"\nworkflow=\"${GITHUB_WORKFLOW_REF%@*}\"\nworkflow=\"${workflow##*/}\"\nwhile IFS= read -r target; do\n  gh workflow run \"$workflow\" -R \"$GITHUB_REPOSITORY\" --ref \"$GITHUB_REF_NAME\" -f target=\"$target\" -f profile=deep -f chain=$((chain + 1)) -f qualinaut=\"${QLT_VERSION:-}\"\ndone < \"$RUNNER_TEMP/qlt-chain-next\"\n"
     - if: always()
       run: qlt report --format md >> "$GITHUB_STEP_SUMMARY" || true
     - if: always()
