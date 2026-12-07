@@ -38,7 +38,7 @@ review:
   # Decide in a Slack channel, with reactions (none: locally)
   slack:
     token: ${SLACK_BOT_TOKEN}
-    channel: C0CM1JCAAF2
+    channel: "human-review-{project}"
     deciders: [U0CM16DT2GG]
   # A run while findings (medium and above) of the latest run, proposed rules or data-file
   # candidates wait for a decision: block = it does not start (exit code 3; `qlt run --skip-
