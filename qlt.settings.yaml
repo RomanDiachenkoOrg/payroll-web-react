@@ -45,6 +45,8 @@ review:
   # review` once), warn = it starts with a warning, off = no check; one of: block | warn |
   # off
   # gate: "block"
+  # A testbed measured run after run: its runs never wait for people
+  gate: "warn"
 
 # --- behavior-comparator: Compare behavior with a legacy system or a golden master (parity)
 behavior-comparator:
